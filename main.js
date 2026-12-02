@@ -366,9 +366,7 @@ function renderBakedGoods(){
         }
 
         // Subtitle above the ongoing products
-        const ongoingSubtitleHTML = section.ongoingSubtitle
-            ? `<h4 class="container_sub_title">${section.ongoingSubtitle}</h4>`
-            : '';
+        const ongoingSubtitleHTML = section.ongoingSubtitle ? `<h4 class="container_sub_title">${section.ongoingSubtitle}</h4>` : '';
 
         const ongoingCardsHTML = ongoing.map(([id, p]) => buildCard(id, p)).join('');
 
@@ -383,9 +381,7 @@ function renderBakedGoods(){
         }
 
         // Divider between sections — only if something has already been rendered
-        const divider = pageHTML.length > 0
-            ? `<div class="section_divider bread-cookies_divider"><hr></div>`
-            : '';
+        const divider = pageHTML.length > 0 ? `<div class="section_divider bread-cookies_divider"><hr></div>` : '';
 
         pageHTML += `
             ${divider}

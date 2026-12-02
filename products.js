@@ -1233,7 +1233,7 @@ function loadProductDetails(){
             });
         }
 
-        // Inject sliced checkbox for sourdough products
+        /* Inject sliced checkbox for sourdough products
         const slicedContainer = document.querySelector('#size-selection-container');
         if(!item.isVoucher && productId.endsWith('_sourdough') && slicedContainer){
             slicedContainer.innerHTML = `
@@ -1242,6 +1242,7 @@ function loadProductDetails(){
                     <label for="sliced-${productId}">Would you like the loaf sliced?</label>
                 </div>`;
         }
+        */
 
         // Update the image
         const mainImgDiv = document.querySelector('.main-product-image');

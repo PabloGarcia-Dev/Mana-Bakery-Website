@@ -224,14 +224,14 @@ body{
 /*--------------------------------------------- Banner ---------------------------------------------*/
 .header_container .image_banner{
     background-color: #7A9E7E;
-    height: 35rem;
+    height: 38rem;
     width: 100%;
     background-image: url(images/banner/Mana-banner_Christmas.webp);
     background-repeat: no-repeat;
     background-position: center;
     background-size: cover;
-    /*background-attachment: fixed;*/
 }
+
 /*--------------------------------------------- Page Nav ---------------------------------------------*/
 .header_container .page_navigation{
     height: 8rem; /* Increased slightly to give the logo breathing room */
@@ -275,6 +275,23 @@ body{
 }
 .header_container .page_navigation a img:hover{
     transform: scale(1.05);
+}
+
+
+@media (max-width: 767px) {
+    .header_container .image_banner{
+        height: 22rem;                 /* was 35rem */
+    }
+    .header_container .page_navigation{
+        height: 6rem;                  /* was 8rem */
+    }
+    .header_container .page_navigation a img{
+        height: 11rem;                 /* was 16rem */
+        width: 10rem;                  /* was 14rem */
+    }
+    .header_container .header{
+        padding: 1rem 0;               /* was 2rem */
+    }
 }
 /*--------------------------------------------- Promo Popup ---------------------------------------------*/
 .popup-overlay{
@@ -1383,6 +1400,9 @@ body{
     display: flex;
     gap: 1rem;
 }
+.comments input[type="checkbox"]{
+    accent-color: var(--tertiary_color);
+}
 #comments-box{
     width: 100%;
     padding: 10px;
@@ -1453,10 +1473,14 @@ body{
     padding: 1.8rem;
     border-radius: 4px;
 }
-#order-form .submit_btn:hover{
-    transform: scale(1.05);
-    color: whitesmoke;
+/* Maroon only when every required field is filled and the button isn't locked */
+#order-form:valid .submit_btn:not(:disabled){
     background-color: var(--tertiary_color);
+    color: whitesmoke;
+}
+#order-form:valid .submit_btn:not(:disabled):hover{
+    transform: scale(1.05);
+    background-color: #a15e78;
 }
 
 /*--------------------------------------------- Delivery Toggle & Fields ---------------------------------------------*/
@@ -1806,5 +1830,52 @@ body{
     }
     #cart-items-container{
         margin: 0 3rem 0 3rem;
+    }
+}
+
+/* --- Phone: baked goods cards, two per row --- */
+@media (max-width: 767px) {
+    .all-goods_container .bago_display_deck_container .card_content{
+        gap: 1rem;
+        padding: 1.5rem .5rem;
+    }
+    .all-goods_container .bago_display_deck_container .card_content .bago_display{
+        width: calc(50% - .5rem);
+        height: auto;                   /* lets both cards in a row match heights */
+        padding: .8rem .6rem;
+        border-radius: 1.5rem;
+        display: flex;
+        flex-direction: column;
+    }
+    .all-goods_container .bago_display_deck_container .card_content .bago_display img{
+        width: 100%;
+        height: auto;
+        aspect-ratio: 1;
+    }
+    .all-goods_container .bago_display_deck_container .card_content .bago_display_info{
+        width: 100%;
+        font-size: 1.5rem;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+    }
+    .product_purchase_actions{
+        margin-top: auto;               /* keeps Add to Cart lined up when titles wrap */
+    }
+    .product_purchase_actions .quantity_selector{
+        padding: .3rem;
+    }
+    .product_purchase_actions .quantity_selector .quantity_btn{
+        font-size: 2.2rem;
+        padding: 0 .6rem;
+    }
+    .product_purchase_actions .quantity_selector .quantity_input{
+        width: 100%;
+        min-width: 0;
+        font-size: 1.5rem;
+    }
+    .product_purchase_actions .add_to_cart_btn{
+        font-size: 1.4rem;
+        padding: .8rem;
     }
 }
