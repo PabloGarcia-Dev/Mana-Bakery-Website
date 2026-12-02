@@ -27,7 +27,7 @@
     images are all 87% webp
 
     */
-const CART_VERSION = "v1.1.13";
+const CART_VERSION = "v1.1.14";
 
 // Constant containing all of the product details
 const productData = {
@@ -50,7 +50,7 @@ const productData = {
         mainImg: "../images/sourdough/oregano-parmesian_sourdough_bg.webp",
         secondImg: "../images/sourdough/oregano-parmesian_sourdough_og_bg.webp",
         ongoing: true,
-        new: false // Controlls if the item gets displayed in the Home Page's product carrousel
+        new: true // Controlls if the item gets displayed in the Home Page's product carrousel
     },
     "rosemary-loaf_sourdough":{
         title: "Rosemary Sourdough Loaf",
@@ -101,7 +101,7 @@ const productData = {
         mainImg: "../images/sourdough/chocolate-chip-loaf_mini_sourdough_bg.webp",
         secondImg: "../images/sourdough/chocolate-chip-loaf_mini_sourdough_og_bg.webp",
         ongoing: true,
-        new: false
+        new: true
     },
     "rosemary-focaccia_sourdough":{
         title: "Rosemary Sourdough Focaccia",
@@ -111,7 +111,7 @@ const productData = {
         mainImg: "../images/sourdough/rosemary_focaccia_sourdough_bg.webp",
         secondImg: "../images/sourdough/rosemary_focaccia_sourdough_og_bg.webp",
         ongoing: true,
-        new: false
+        new: true
     },
     "oregano-garlic-focaccia_sourdough":{
         title: "Oregano-Garlic Sourdough Focaccia",
@@ -120,6 +120,18 @@ const productData = {
         ingredients: "Ingredients: Bread Flour, Water, Sourdough Starter (Bread flour, All purpose flour, Water), Pink Himalayan Salt, Extra Virgin Olive Oil, Fresh Oregano, Garlic Powder, Sea Salt (for topping). Weight: 611g",
         mainImg: "../images/sourdough/oregano_garlic_focaccia_sourdough_bg.webp",
         secondImg: "../images/sourdough/oregano_garlic_focaccia_sourdough_og_bg.webp",
+        ongoing: true,
+        new: false
+    },
+    
+    /* Vaulted Breads
+    "honey-oat_sourdough":{
+        title: "Honey Oat Sourdough",
+        price: "$12.00",
+        info: "Honey Oat sourdough loaf with butter roasted oats and a subtle hint of cinnamon topped with old fashioned oats",
+        ingredients: "Ingredients: Bread flour, Sourdough starter (Bread flour, All purpose Flour, Water), Old Fashioned Oats, Butter, Cinnamon",
+        mainImg: "../images/sourdough/honey-oat_sourdough_bg.webp",
+        secondImg: "../images/sourdough/honey-oat_sourdough_og_bg.webp",
         ongoing: true,
         new: false
     },
@@ -152,17 +164,6 @@ const productData = {
         secondImg: "../images/sourdough/cinnamon-raisin_sourdough_og_bg.webp",
         ongoing: true,
         new: true
-    },
-    /*
-    "honey-oat_sourdough":{
-        title: "Honey Oat Sourdough",
-        price: "$12.00",
-        info: "Honey Oat sourdough loaf with butter roasted oats and a subtle hint of cinnamon topped with old fashioned oats",
-        ingredients: "Ingredients: Bread flour, Sourdough starter (Bread flour, All purpose Flour, Water), Old Fashioned Oats, Butter, Cinnamon",
-        mainImg: "../images/sourdough/honey-oat_sourdough_bg.webp",
-        secondImg: "../images/sourdough/honey-oat_sourdough_og_bg.webp",
-        ongoing: true,
-        new: false
     },
     */
 
@@ -254,48 +255,50 @@ const productData = {
     },
 
     // - Flavors of the Month
-    "banana-bread-biscoff_cookie":{
-        title: "Banana Bread Biscoff",
+    "holiday-coconut_cookie":{
+        title: "Holiday Coconut Cookie",
         price: "$8.25",
-        info: "Vanilla cookie with chocolate chips, filled with Maná’s signature banana bread and Biscoff spread, topped with a half Biscoff cookie",
+        info: "Vanilla cookie with coconut and macadamias, filled with a cinnamon coconut cream",
         ingredients: "General Ingredients: Flour, Sugar, Brown Sugar, Eggs, Butter, Baking Powder, Baking Soda, Corn Starch, Salt, Vanilla. Weight: 6oz+",
-        ongoingProductImg: "../images/cookies/banana-bread-biscoff_cookie_bg_ongoing.webp",
-        seasonedProductImg: "../images/cookies/banana-bread-biscoff_cookie_bg_seasoned.webp",
-        secondImg: "../images/cookies/banana-bread-biscoff_cookie_bg.webp",
+        ongoingProductImg: "../images/cookies/holiday-coconut_cookie_bg_ongoing.webp",
+        seasonedProductImg: "../images/cookies/holiday-coconut_cookie_bg_seasoned.webp",
+        secondImg: "../images/cookies/holiday-coconut_cookie_bg.webp",
         ongoing: true,
         get mainImg() {
             return this.ongoing ? this.ongoingProductImg : this.seasonedProductImg;
         },
         new: true
     },
-    "pistachio-delight_cookie":{
-        title: "Pistachio delight",
+    "oreo-red-velvet-cheesecake_cookie":{
+        title: "Oreo Red Velvet Cheesecake Cookie",
         price: "$8.25",
-        info: "Vanilla cookie with white chocolate chips, mixed with pistachios, filled with a creamy pistachio cream",
+        info: "Deep red velvet cookie with oreos and chocolate chips, filledwith a cheesecake filling",
         ingredients: "General Ingredients: Flour, Sugar, Brown Sugar, Eggs, Butter, Baking Powder, Baking Soda, Corn Starch, Salt, Vanilla. Weight: 6oz+",
-        ongoingProductImg: "../images/cookies/pistachio-delight_cookie_bg_ongoing.webp",
-        seasonedProductImg: "../images/cookies/pistachio-delight_cookie_bg_seasoned.webp",
-        secondImg: "../images/cookies/pistachio-delight_cookie_bg.webp",
+        ongoingProductImg: "../images/cookies/oreo-red-velvet-cheesecake_cookie_bg_ongoing.webp",
+        seasonedProductImg: "../images/cookies/oreo-red-velvet-cheesecake_cookie_bg_seasoned.webp",
+        secondImg: "../images/cookies/oreo-red-velvet-cheesecake_cookie_bg.webp",
         ongoing: true,
         get mainImg() {
             return this.ongoing ? this.ongoingProductImg : this.seasonedProductImg;
         },
         new: true
     },
-    "brown-butter-choco-chip_cookie":{
-        title: "Flat Brown Butter chocolate chip",
-        price: "$3.25",
-        info: "Brown butter chocolate chip cookie topped with sea salt",
+    "christmas-hot-cocoa_cookie":{
+        title: "Christmas Hot Cocoa Cookie",
+        price: "$8.25",
+        info: "Chocolate cookie with chocolate chips, stuffed with a jumbo marshmallow, topped with candy cane bits",
         ingredients: "General Ingredients: Flour, Sugar, Brown Sugar, Eggs, Butter, Baking Powder, Baking Soda, Corn Starch, Salt, Vanilla. Weight: 6oz+",
-        ongoingProductImg: "../images/cookies/brown-butter-choco-chip_cookie_bg_ongoing.webp",
-        seasonedProductImg: "../images/cookies/brown-butter-choco-chip_cookie_bg_seasoned.webp",
-        secondImg: "../images/cookies/brown-butter-choco-chip_cookie_bg.webp",
+        ongoingProductImg: "../images/cookies/christmas-hot-cocoa_cookie_bg_ongoing.webp",
+        seasonedProductImg: "../images/cookies/christmas-hot-cocoa_cookie_bg_seasoned.webp",
+        secondImg: "../images/cookies/christmas-hot-cocoa_cookie_bg.webp",
         ongoing: true,
         get mainImg() {
             return this.ongoing ? this.ongoingProductImg : this.seasonedProductImg;
         },
         new: true
     },
+    
+    
     
     
     "apple-pie_cookie":{
@@ -311,7 +314,21 @@ const productData = {
             return this.ongoing ? this.ongoingProductImg : this.seasonedProductImg;
         },
         new: false
-    },  
+    },
+    "banana-bread-biscoff_cookie":{
+        title: "Banana Bread Biscoff",
+        price: "$8.25",
+        info: "Vanilla cookie with chocolate chips, filled with Maná’s signature banana bread and Biscoff spread, topped with a half Biscoff cookie",
+        ingredients: "General Ingredients: Flour, Sugar, Brown Sugar, Eggs, Butter, Baking Powder, Baking Soda, Corn Starch, Salt, Vanilla. Weight: 6oz+",
+        ongoingProductImg: "../images/cookies/banana-bread-biscoff_cookie_bg_ongoing.webp",
+        seasonedProductImg: "../images/cookies/banana-bread-biscoff_cookie_bg_seasoned.webp",
+        secondImg: "../images/cookies/banana-bread-biscoff_cookie_bg.webp",
+        ongoing: false,
+        get mainImg() {
+            return this.ongoing ? this.ongoingProductImg : this.seasonedProductImg;
+        },
+        new: false
+    },
     "biscoff_cookie":{
         title: "Biscoff Cookie",
         price: "$8.00",
@@ -334,6 +351,20 @@ const productData = {
         ongoingProductImg: "../images/cookies/biscoreo-cookie_bg_ongoing.webp",
         seasonedProductImg: "../images/cookies/biscoreo-cookie_bg_seasoned.webp",
         secondImg: "../images/cookies/biscoreo-cookie_bg.webp",
+        ongoing: false,
+        get mainImg() {
+            return this.ongoing ? this.ongoingProductImg : this.seasonedProductImg;
+        },
+        new: false
+    },
+    "brown-butter-choco-chip_cookie":{
+        title: "Flat Brown Butter chocolate chip",
+        price: "$3.25",
+        info: "Brown butter chocolate chip cookie topped with sea salt",
+        ingredients: "General Ingredients: Flour, Sugar, Brown Sugar, Eggs, Butter, Baking Powder, Baking Soda, Corn Starch, Salt, Vanilla. Weight: 6oz+",
+        ongoingProductImg: "../images/cookies/brown-butter-choco-chip_cookie_bg_ongoing.webp",
+        seasonedProductImg: "../images/cookies/brown-butter-choco-chip_cookie_bg_seasoned.webp",
+        secondImg: "../images/cookies/brown-butter-choco-chip_cookie_bg.webp",
         ongoing: false,
         get mainImg() {
             return this.ongoing ? this.ongoingProductImg : this.seasonedProductImg;
@@ -815,6 +846,20 @@ const productData = {
             return this.ongoing ? this.ongoingProductImg : this.seasonedProductImg;
         },
         new: false // Controlls if the item gets displayed in the Home Page's product carrousel
+    },
+    "pistachio-delight_cookie":{
+        title: "Pistachio delight",
+        price: "$8.25",
+        info: "Vanilla cookie with white chocolate chips, mixed with pistachios, filled with a creamy pistachio cream",
+        ingredients: "General Ingredients: Flour, Sugar, Brown Sugar, Eggs, Butter, Baking Powder, Baking Soda, Corn Starch, Salt, Vanilla. Weight: 6oz+",
+        ongoingProductImg: "../images/cookies/pistachio-delight_cookie_bg_ongoing.webp",
+        seasonedProductImg: "../images/cookies/pistachio-delight_cookie_bg_seasoned.webp",
+        secondImg: "../images/cookies/pistachio-delight_cookie_bg.webp",
+        ongoing: false,
+        get mainImg() {
+            return this.ongoing ? this.ongoingProductImg : this.seasonedProductImg;
+        },
+        new: false
     },
     "pumpkin-spice-latte_cookie":{
         title: "Pumpkin Spice Latte Cookie",

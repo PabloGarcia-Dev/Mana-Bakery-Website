@@ -87,27 +87,18 @@ function renderNewProducts(){
         return product.new === true;
     });
 
-    let htmlContent = "";
-    newProducts.forEach(([id, product]) => {
-        htmlContent += `
-            <li class="bago_card">
-                <h3 class="bago_card_title">${product.title}</h3>
-                <a href="pages/productView.html?id=${id}" title="Go to Product View">
-                    <img class="bago_card_image" src="${product.mainImg.replace('../', '')}" alt="Image of ${product.title}" loading="lazy">
-                </a>
-                <p class="bago_card_description">${product.info}</p>
-            </li>
-        `;
-    });
-
-    scrollContainer.innerHTML = htmlContent;
-
-    if (newProducts.length > 0) {
-        scrollContainer.innerHTML += scrollContainer.innerHTML;
-    }
+    // One copy only. setupCarouselDrag() clones as many copies as the screen needs.
+    scrollContainer.innerHTML = newProducts.map(([id, product]) => `
+        <li class="bago_card">
+            <h3 class="bago_card_title">${product.title}</h3>
+            <a href="pages/productView.html?id=${id}" title="Go to Product View">
+                <img class="bago_card_image" src="${product.mainImg.replace('../', '')}" alt="Image of ${product.title}" loading="lazy">
+            </a>
+            <p class="bago_card_description">${product.info}</p>
+        </li>
+    `).join('');
 }
 
-// Run the function when the page loads
 document.addEventListener('DOMContentLoaded', () => {
     renderNewProducts();
     setupCarouselDrag();
@@ -116,100 +107,184 @@ document.addEventListener('DOMContentLoaded', () => {
 function setupCarouselDrag(){
     const track = document.querySelector('.bago_card_box');
     if(!track) return;
+    const viewport = track.parentElement;
+    const originalCards = [...track.children];
+    if(originalCards.length === 0) return;
 
-    const LOOP_DURATION = 80; // seconds — matches the old 80s animation pace
-    const DRAG_THRESHOLD = 6; // px of movement before this counts as a drag, not a click
+    const AUTO_SPEED = 40;      // px per second the carousel drifts left
+    const DRAG_THRESHOLD = 6;   // px of movement before a press counts as a drag, not a click
+    const INERTIA_DECAY = 4;    // higher = a flick stops sooner
+    const MAX_FLICK_SPEED = 3000;
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    let halfWidth = 0;
-    let speed = 0;
+    let loopWidth = 0;          // exact distance from one card to its copy in the next set
     let offset = 0;
+    let flickVelocity = 0;      // px per second, from the last drag
     let lastTimestamp = null;
+    let animationFrameId = null;
+
+    let isOnScreen = true;
+    let isHovered = false;
+    let hasFocus = false;
 
     let isPointerDown = false;
     let isDragging = false;
     let wasDragging = false;
-    let startX = 0;
-    let startOffset = 0;
+    let dragStartX = 0;
+    let dragStartOffset = 0;
+    let lastMoveX = 0;
+    let lastMoveTime = 0;
     let activePointerId = null;
 
-    function recalc(){
-        halfWidth = track.scrollWidth / 2;
-        speed = halfWidth > 0 ? halfWidth / LOOP_DURATION : 0;
-    }
-    recalc();
-    window.addEventListener('resize', recalc);
+    // Measure one full set, then add enough copies to always fill the screen
+    function rebuild(){
+        track.querySelectorAll('[data-clone]').forEach((clone) => clone.remove());
 
-    function normalizeOffset(){
-        if(halfWidth <= 0) return;
-        offset = offset % halfWidth;
-        if(offset > 0) offset -= halfWidth;
+        const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+        const firstCard = originalCards[0];
+        const lastCard = originalCards[originalCards.length - 1];
+        loopWidth = lastCard.offsetLeft + lastCard.offsetWidth + gap - firstCard.offsetLeft;
+        if(loopWidth <= 0) return;
+
+        const copiesNeeded = Math.max(1, Math.ceil(viewport.clientWidth / loopWidth));
+        for(let copyNumber = 0; copyNumber < copiesNeeded; copyNumber++){
+            originalCards.forEach((card) => {
+                const clone = card.cloneNode(true);
+                clone.dataset.clone = 'true';
+                clone.setAttribute('aria-hidden', 'true');
+                clone.querySelectorAll('a').forEach((link) => { link.tabIndex = -1; });
+                track.appendChild(clone);
+            });
+        }
+        keepOffsetInRange();
+    }
+
+    function keepOffsetInRange(){
+        if(loopWidth <= 0) return;
+        offset = offset % loopWidth;
+        if(offset > 0) offset -= loopWidth;
     }
 
     function applyTransform(){
-        track.style.transform = `translateX(${offset}px)`;
+        track.style.transform = `translate3d(${offset}px, 0, 0)`;
     }
 
     function tick(timestamp){
         if(lastTimestamp === null) lastTimestamp = timestamp;
-        let dt = (timestamp - lastTimestamp) / 1000;
-        dt = Math.min(dt, 0.05); // cap dt so a backgrounded tab can't cause a big jump
+        const secondsPassed = Math.min((timestamp - lastTimestamp) / 1000, 0.05); // a hidden tab can't cause a jump
         lastTimestamp = timestamp;
 
         if(!isDragging){
-            offset -= speed * dt;
-            normalizeOffset();
-        }
-        applyTransform();
-        requestAnimationFrame(tick);
-    }
-    requestAnimationFrame(tick);
+            offset += flickVelocity * secondsPassed;
+            flickVelocity *= Math.exp(-INERTIA_DECAY * secondsPassed);
 
-    track.addEventListener('pointerdown', (e) => {
+            const isPaused = isHovered || hasFocus;
+            if(!isPaused && !prefersReducedMotion) offset -= AUTO_SPEED * secondsPassed;
+        }
+        keepOffsetInRange();
+        applyTransform();
+        animationFrameId = requestAnimationFrame(tick);
+    }
+
+    function startAnimation(){
+        if(animationFrameId !== null) return;
+        lastTimestamp = null;
+        animationFrameId = requestAnimationFrame(tick);
+    }
+
+    function stopAnimation(){
+        if(animationFrameId === null) return;
+        cancelAnimationFrame(animationFrameId);
+        animationFrameId = null;
+    }
+
+    // Only animate while the carousel is actually on screen
+    new IntersectionObserver((entries) => {
+        isOnScreen = entries[0].isIntersecting;
+        if(isOnScreen) startAnimation(); else stopAnimation();
+    }).observe(viewport);
+
+    // Rebuild when the width changes (rotate phone, resize window)
+    let lastViewportWidth = 0;
+    new ResizeObserver(() => {
+        if(viewport.clientWidth === lastViewportWidth) return;
+        lastViewportWidth = viewport.clientWidth;
+        rebuild();
+    }).observe(viewport);
+
+    // Pause while a mouse is over it or a card has keyboard focus
+    track.addEventListener('pointerenter', (event) => { if(event.pointerType === 'mouse') isHovered = true; });
+    track.addEventListener('pointerleave', (event) => { if(event.pointerType === 'mouse') isHovered = false; });
+    track.addEventListener('focusin', () => { hasFocus = true; });
+    track.addEventListener('focusout', () => { hasFocus = false; });
+
+    track.addEventListener('pointerdown', (event) => {
+        if(event.pointerType === 'mouse' && event.button !== 0) return;
         isPointerDown = true;
         wasDragging = false;
-        startX = e.clientX;
-        startOffset = offset;
-        activePointerId = e.pointerId;
-        track.style.cursor = 'grabbing';
+        flickVelocity = 0;
+        dragStartX = lastMoveX = event.clientX;
+        lastMoveTime = performance.now();
+        dragStartOffset = offset;
+        activePointerId = event.pointerId;
     });
 
-    track.addEventListener('pointermove', (e) => {
+    track.addEventListener('pointermove', (event) => {
         if(!isPointerDown) return;
+        const distanceMoved = event.clientX - dragStartX;
 
-        const dx = e.clientX - startX;
-
-        if(!isDragging && Math.abs(dx) > DRAG_THRESHOLD){
+        if(!isDragging && Math.abs(distanceMoved) > DRAG_THRESHOLD){
             isDragging = true;
             wasDragging = true;
             track.setPointerCapture(activePointerId);
+            track.style.cursor = 'grabbing';
         }
+        if(!isDragging) return;
 
-        if(isDragging){
-            offset = startOffset + dx;
+        offset = dragStartOffset + distanceMoved;
+
+        // Smoothed speed, so letting go mid-swipe keeps some momentum
+        const now = performance.now();
+        const secondsSinceLastMove = (now - lastMoveTime) / 1000;
+        if(secondsSinceLastMove > 0){
+            const currentSpeed = (event.clientX - lastMoveX) / secondsSinceLastMove;
+            flickVelocity = flickVelocity * 0.6 + currentSpeed * 0.4;
         }
+        lastMoveX = event.clientX;
+        lastMoveTime = now;
     });
 
     function endDrag(){
         if(!isPointerDown) return;
         isPointerDown = false;
         if(isDragging){
-            normalizeOffset();
+            // A long pause before release means no flick
+            if(performance.now() - lastMoveTime > 100) flickVelocity = 0;
+            flickVelocity = Math.max(-MAX_FLICK_SPEED, Math.min(MAX_FLICK_SPEED, flickVelocity));
         }
         isDragging = false;
-        track.style.cursor = 'grab';
+        track.style.cursor = '';
     }
     track.addEventListener('pointerup', endDrag);
     track.addEventListener('pointercancel', endDrag);
-    track.addEventListener('pointerleave', endDrag);
 
-    track.addEventListener('click', (e) => {
+    // Trackpad sideways swipe
+    track.addEventListener('wheel', (event) => {
+        if(Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
+        event.preventDefault();
+        offset -= event.deltaX;
+    }, { passive: false });
+
+    // Don't follow a link when the press was really a drag
+    track.addEventListener('click', (event) => {
         if(wasDragging){
-            e.preventDefault();
-            e.stopPropagation();
+            event.preventDefault();
+            event.stopPropagation();
         }
     }, true);
 
-    track.querySelectorAll('img').forEach(img => { img.draggable = false; });
+    // Stop the browser's own image/link drag ghost
+    track.addEventListener('dragstart', (event) => event.preventDefault());
 }
 
 // ------------------------------------------ Baked Goods Page Renderer -------------------------------------------------------------

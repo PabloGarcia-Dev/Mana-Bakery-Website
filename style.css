@@ -10,15 +10,6 @@
     font-family: Dosis;
     src: url(fonts/Dosis-VariableFont_wght.ttf);
 }
-@keyframes horizontal-scroll {
-  0% {
-    transform: translateX(0%); /* Star from the left side of the screen */
-  }
-  100% {
-    transform: translateX(-50%); /* Scroll right until you go through 50% of the items */
-  }
-}
- 
 :root{
     --main-color: #F9E4BC;
     --secondary_color: #e8cebe;
@@ -235,7 +226,7 @@ body{
     background-color: #7A9E7E;
     height: 35rem;
     width: 100%;
-    background-image: url(images/banner/Mana-banner_Fall.webp);
+    background-image: url(images/banner/Mana-banner_Christmas.webp);
     background-repeat: no-repeat;
     background-position: center;
     background-size: cover;
@@ -400,22 +391,23 @@ body{
     width: 90%;
     margin: 0 auto;
  
-    --fade-size: 7rem;
- 
+    --fade-size: 3rem;          /* how wide the fade is */
+    --fade-edge: rgba(0, 0, 0, .35); /* how see-through the very edge gets (0 = fully faded, 1 = no fade) */
+
     -webkit-mask-image: linear-gradient(
         to right,
-        transparent,
+        var(--fade-edge),
         black var(--fade-size),
         black calc(100% - var(--fade-size)),
-        transparent
+        var(--fade-edge)
     );
- 
+
     mask-image: linear-gradient(
         to right,
-        transparent,
+        var(--fade-edge),
         black var(--fade-size),
         black calc(100% - var(--fade-size)),
-        transparent
+        var(--fade-edge)
     );
 }
 .bago_card_container .bago_card_box{
@@ -427,9 +419,7 @@ body{
     user-select: none;     /* stops text/image selection while dragging */
     cursor: grab;
     will-change: transform;
-}
-.bago_card_container .bago_card_box:hover{
-  animation-play-state: paused; /* Pause the animation on hover */
+    transition: none;      /* the global * transition would ease every per-frame move and make dragging lag */
 }
 .bago_card_container .bago_card_box .bago_card{
     flex-shrink: 0;
