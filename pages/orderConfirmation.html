@@ -32,13 +32,53 @@
     </div>
 
     <main>
-        <div class="contact-container" style="text-align: center; padding: 4rem 2rem;">
-            <i class="fa-solid fa-circle-check" style="font-size: 5rem; color: #4CAF50; margin-bottom: 1.5rem;"></i>
-            <h2 class="section_title">Order Confirmed!</h2>
-            <p style="font-size: 1.2rem; margin-bottom: 1rem;">Thank you for your order! Your payment was received successfully.</p>
-            <p style="font-size: 1.1rem; margin-bottom: 2rem;">We'll reach out to confirm your pickup details. If you have any questions, feel free to contact us!</p>
-            <a href="../index.html" class="checkout-btn_order-con">Back to Home</a>
-        </div>
+        <section class="order-confirmation">
+            <div class="order-con_header">
+                <i class="fa-solid fa-circle-check order-con_check"></i>
+                <h1 class="order-con_title">Order Confirmed!</h1>
+                <p class="order-con_thanks" id="order-con-thanks">Thank you for your order! Your payment was received successfully.</p>
+            </div>
+
+            <!-- Filled in by orderConfirmation.js; stays hidden if the order details aren't available -->
+            <div class="order-con_details" id="order-con-details" hidden>
+                <div class="order-con_panel">
+                    <h2 id="order-con-fulfillment-title">Pick-up</h2>
+                    <p class="order-con_when" id="order-con-when"></p>
+                    <p id="order-con-where" hidden></p>
+                    <p class="order-con_note" id="order-con-note" hidden></p>
+                </div>
+                <div class="order-con_panel">
+                    <h2>Order Summary</h2>
+                    <ul class="order-con_items" id="order-con-items"></ul>
+                    <div class="order-con_total">
+                        <span>Total Paid</span>
+                        <span id="order-con-total"></span>
+                    </div>
+                </div>
+            </div>
+
+            <ol class="order-con_steps">
+                <li>
+                    <h3>Payment Received</h3>
+                    <p>Your payment went through successfully.</p>
+                </li>
+                <li>
+                    <h3>We Confirm Details</h3>
+                    <p id="order-con-step-confirm">We'll reach out to confirm your pickup details.</p>
+                </li>
+                <li>
+                    <h3 id="order-con-step-last-title">Pick Up Your Order</h3>
+                    <p id="order-con-step-last">Come get your fresh baked goods on your chosen day.</p>
+                </li>
+            </ol>
+
+            <p class="order-con_questions">Questions about your order? Feel free to contact us!</p>
+            <div class="order-con_actions">
+                <a href="../index.html" class="order-con_btn order-con_btn--primary">Back to Home</a>
+                <a href="bakedGoods.html" class="order-con_btn">Browse Baked Goods</a>
+                <a href="about.html" class="order-con_btn">Contact Us</a>
+            </div>
+        </section>
     </main>
 
     <footer class="footer">
@@ -67,8 +107,7 @@
     </div>
     <script>
         document.getElementById("year").textContent = new Date().getFullYear();
-        // Clear the cart after successful payment
-        localStorage.removeItem('bakery_cart');
     </script>
+    <script src="../orderConfirmation.js"></script>
 </body>
 </html>

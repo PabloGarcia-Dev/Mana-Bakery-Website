@@ -1270,6 +1270,13 @@ function loadProductDetails(){
             });
         });
 
+        // Past flavor: show a notice instead of the buy controls
+        if(!item.ongoing){
+            document.querySelector('.product-view_product_purchase_actions').insertAdjacentHTML('beforebegin',
+                `<p class="info-item past-flavor-notice">Past flavor, not currently available.</p>`);
+            document.querySelector('.product-view-display').classList.add('is-past-flavor');
+        }
+
         renderRelatedProducts(productId);
     }
     else{

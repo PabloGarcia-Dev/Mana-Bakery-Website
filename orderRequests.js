@@ -341,10 +341,12 @@ document.addEventListener('DOMContentLoaded', () => {
  
                 const data = await response.json();
  
-                if (data.url) {
+                if(data.url){
+                    sessionStorage.setItem('bakery_last_order', JSON.stringify({ items: cart, details: orderDetails }));
                     // Redirect to Stripe's hosted checkout page
                     window.location.href = data.url;
-                } else {
+                }
+                else {
                     alert('Something went wrong. Please try again.');
                     submitBtn.disabled = false;
                     submitBtn.innerText = 'Submit Order';
