@@ -1270,11 +1270,101 @@ function loadProductDetails(){
             });
         });
 
-        // Logic for the sizes
+        renderRelatedProducts(productId);
     }
     else{
         console.error(`Product not found or no ID provided in URL. ID: ${productId}`);
     }
+}
+
+// ---------------------------------------- "You may also like" section ----------------------------------------
+// Could add later if I wanted to: add  related: ["product-id", "product-id"]  to any product to hand-pick its suggestions.
+// Whatever is left over is filled with other available products (same category first).
+
+function getCategoryOf(productId){
+    return productId.slice(productId.lastIndexOf('_') + 1); // "original_sourdough" -> "sourdough"
+}
+
+function shuffleArray(list){
+    const copy = [...list];
+
+    for(let index = copy.length - 1; index > 0; index--){
+        const swapIndex = Math.floor(Math.random() * (index + 1));
+        [copy[index], copy[swapIndex]] = [copy[swapIndex], copy[index]];
+    }
+
+    return copy;
+}
+
+function pickRelatedProductIds(currentId, maxCount = 4){
+    const CROSS_SELL_COUNT = 2; // how many suggestions come from other categories
+    const isAvailable = (id) => id !== currentId && productData[id] && productData[id].ongoing;
+    const currentCategory = getCategoryOf(currentId);
+    const allIds = Object.keys(productData);
+
+    const handPicked = (productData[currentId].related || []).filter(isAvailable);
+    const sameCategory = shuffleArray(allIds.filter((id) => isAvailable(id) && getCategoryOf(id) === currentCategory));
+    const otherCategories = shuffleArray(allIds.filter((id) => isAvailable(id) && getCategoryOf(id) !== currentCategory));
+
+    const sameLimit = maxCount - CROSS_SELL_COUNT;
+    const firstChoices = [
+        ...handPicked,
+        ...sameCategory.slice(1, sameLimit),
+        ...otherCategories.slice(0, CROSS_SELL_COUNT),
+    ];
+    // If one group ran short (a category with few items), top up from whatever is left
+    const leftovers = shuffleArray([...sameCategory.slice(sameLimit), ...otherCategories.slice(CROSS_SELL_COUNT)]);
+
+    return [...new Set([...firstChoices, ...leftovers])].slice(0, maxCount);
+}
+
+function relatedPriceText(product){
+    const options = product.sizes || product.toppings;
+
+    if(options) return `From $${Math.min(...options.map((option) => option.price)).toFixed(2)}`;
+
+    return product.price || '';
+}
+
+function buildRelatedCard(productId){
+    const product = productData[productId];
+
+    const card = document.createElement('li');
+    card.className = 'related-card';
+
+    const link = document.createElement('a');
+    link.href = `productView.html?id=${encodeURIComponent(productId)}`;
+    link.title = 'Go to Product View';
+
+    const image = document.createElement('img');
+    image.src = product.mainImg;
+    image.alt = `Image of ${product.title}`;
+    image.loading = 'lazy';
+
+    const title = document.createElement('h3');
+    title.textContent = product.title;
+
+    const price = document.createElement('p');
+    price.textContent = relatedPriceText(product);
+
+    link.append(image, title, price);
+    card.appendChild(link);
+
+    return card;
+}
+
+function renderRelatedProducts(currentId){
+    const section = document.getElementById('related-products');
+    const grid = document.getElementById('related-products-grid');
+
+    if(!section || !grid) return;
+
+    const relatedIds = pickRelatedProductIds(currentId);
+    
+    if(relatedIds.length === 0) return;
+
+    grid.replaceChildren(...relatedIds.map(buildRelatedCard));
+    section.hidden = false;
 }
 
 // Run the function as soon as the window loads

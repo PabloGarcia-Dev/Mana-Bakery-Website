@@ -1879,3 +1879,56 @@ body{
         padding: .8rem;
     }
 }
+
+/*--------------------------------------------- You May Also Like ---------------------------------------------*/
+.related-products{
+    max-width: 110rem;
+    margin: 3rem auto;
+}
+.related-products .related-grid{
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2rem;
+    padding: 2rem 0;
+}
+.related-products .related-card{
+    background-color: var(--secondary_color);
+    border-radius: 2rem;
+    box-shadow: .5rem .5rem .3rem var(--shadow_color);
+    padding: 1rem;
+    text-align: center;
+}
+.related-products .related-card:hover{
+    transform: translateY(-.5rem);
+}
+.related-products .related-card a{
+    display: block;
+    color: inherit;
+}
+.related-products .related-card img{
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: 1.5rem;
+    background-color: var(--bg_image_color);
+    margin-bottom: .8rem;
+}
+.related-products .related-card h3{
+    font-size: 1.8rem;
+    font-weight: 700;
+}
+.related-products .related-card p{
+    font-size: 1.6rem;
+    font-weight: 600;
+    color: var(--tertiary_color);
+}
+@media (max-width: 767px){
+    .related-products .related-grid{
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+    }
+    .related-products .related-card h3{
+        font-size: 1.5rem;
+    }
+}
