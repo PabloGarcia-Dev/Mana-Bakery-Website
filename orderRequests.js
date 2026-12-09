@@ -28,15 +28,102 @@ function earliestOpenDate(daysRequired){
     return toLocalDateString(d);
 }
 
-// Empty or too early -> earliest date; Sunday -> next Monday; otherwise unchanged
-function snapDate(value, minStr){
-    if(!value || value < minStr) return minStr;
-    const d = new Date(value + 'T00:00:00'); // parsed as local time
-    if(d.getDay() === 0){
-        d.setDate(d.getDate() + 1);
-        return toLocalDateString(d);
+// ----- Blocked dates -----
+// Add ranges as 'YYYY-MM-DD' (both ends included).
+//   all    = nothing can be ordered for these days
+//   bread  = sourdough orders can't use these days
+//   cookie = cookie orders can't use these days
+const BLOCKED_DATES = {
+    all: [],
+    bread: [{ start: '2026-12-13', end: '2026-12-22' }],
+    cookie: [],
+};
+const BLOCKED_LABELS = { all: 'Orders', bread: 'Bread orders', cookie: 'Cookie orders' };
+
+function isDateBlocked(dateString, categoriesInCart){
+    return categoriesInCart.some(category =>
+        (BLOCKED_DATES[category] || []).some(range => dateString >= range.start && dateString <= range.end)
+    );
+}
+
+// Walks forward from a date until it finds a day that is not a Sunday and not blocked for this cart
+function nextOpenDate(dateString, categoriesInCart){
+    const day = new Date(dateString + 'T00:00:00'); // parsed as local time
+    for(let daysChecked = 0; daysChecked < 365; daysChecked++){
+        const candidate = toLocalDateString(day);
+        if(day.getDay() !== 0 && !isDateBlocked(candidate, categoriesInCart)) return candidate;
+        day.setDate(day.getDate() + 1);
     }
-    return value;
+    return dateString;
+}
+
+// Empty or too early -> earliest open date; Sunday or blocked day -> next open day; otherwise unchanged
+function snapDate(value, minStr, categoriesInCart){
+    const startingDate = (!value || value < minStr) ? minStr : value;
+    return nextOpenDate(startingDate, categoriesInCart);
+}
+
+function formatBlockedDay(dateString){
+    return new Date(dateString + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+}
+
+function buildBlockedMessage(categoriesInCart){
+    const today = toLocalDateString(new Date());
+    const messages = [];
+    const blockedCategories = new Set();
+
+    categoriesInCart.forEach(category => {
+        (BLOCKED_DATES[category] || []).forEach(range => {
+            if(range.end < today) return; // that block is already over
+            const rangeText = range.start === range.end
+                ? formatBlockedDay(range.start)
+                : `${formatBlockedDay(range.start)} - ${formatBlockedDay(range.end)}`;
+            messages.push(`${BLOCKED_LABELS[category]} aren't available ${rangeText}.`);
+            blockedCategories.add(category);
+        });
+    });
+
+    // Mixed cart where only one of bread/cookies is blocked: tell them how to still get the other
+    const hasBoth = categoriesInCart.includes('bread') && categoriesInCart.includes('cookie');
+    const onlyOneBlocked = !blockedCategories.has('all') && blockedCategories.size === 1;
+    if(hasBoth && onlyOneBlocked){
+        messages.push('Place a separate order if you want the other items on those days.');
+    }
+    return messages.join(' ');
+}
+
+// Shows (or hides) a message above the cart explaining which days are blocked
+function showBlockedNotice(cartContainer, categoriesInCart){
+    let notice = document.getElementById('blocked-dates-notice');
+    if(!notice){
+        notice = document.createElement('div');
+        notice.id = 'blocked-dates-notice';
+        notice.className = 'min-order-alert';
+        cartContainer.insertAdjacentElement('beforebegin', notice);
+    }
+    const message = buildBlockedMessage(categoriesInCart);
+    notice.textContent = message;
+    notice.style.display = message ? 'block' : 'none';
+}
+
+// ----- Processing cost offset -----
+// Stripe charges 2.9% + 30 cents on everything the customer pays, including the offset itself.
+// This finds the smallest offset (in dollars) that leaves the bakery with the full amount after that cut.
+const STRIPE_PERCENT_FEE = 0.029;
+const STRIPE_FIXED_FEE_CENTS = 30;
+
+function calculateProcessingOffset(amountBeforeOffset){
+    const baseCents = Math.round(amountBeforeOffset * 100);
+    if(baseCents <= 0) return 0;
+
+    const stripeFeeCents = (chargeCents) => Math.round(chargeCents * STRIPE_PERCENT_FEE + STRIPE_FIXED_FEE_CENTS);
+
+    // Closed-form estimate, then step up one cent at a time until the bakery nets the full amount
+    let offsetCents = Math.floor((baseCents * STRIPE_PERCENT_FEE + STRIPE_FIXED_FEE_CENTS) / (1 - STRIPE_PERCENT_FEE)) - 2;
+    while((baseCents + offsetCents) - stripeFeeCents(baseCents + offsetCents) < baseCents){
+        offsetCents++;
+    }
+    return offsetCents / 100;
 }
 
 
@@ -65,12 +152,18 @@ function displayCart() {
     const daysRequired = breadCount >= 4 ? 3 : 2;
     const minStr = earliestOpenDate(daysRequired);
 
+    // Which kinds of items are in the cart decides which blocked days apply
+    const categoriesInCart = ['all'];
+    if(breadCount > 0) categoriesInCart.push('bread');
+    if(cookieCount > 0) categoriesInCart.push('cookie');
+
     [dateInput, deliveryDateInput].forEach((input) => {
         if(!input) return;
         input.setAttribute('min', minStr);
-        const snapped = snapDate(input.value, minStr);
+        const snapped = snapDate(input.value, minStr, categoriesInCart);
         if(input.value !== snapped) input.value = snapped;
     });
+    showBlockedNotice(container, categoriesInCart);
 
     // Logic to determine if the button should be locked
     const isCartEmpty = cart.length === 0;
@@ -144,6 +237,11 @@ function displayCart() {
     // Use 'let' instead of 'const' so we can add the fee
     let orderTotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
 
+    // Delivery is charged by Stripe too, so the offset has to cover it as well
+    const fulfillmentEl = document.querySelector('input[name="Fulfillment"]:checked');
+    const isDelivery = fulfillmentEl && fulfillmentEl.value === 'Delivery';
+    const deliveryCharge = (isDelivery && deliveryFee > 0) ? deliveryFee : 0;
+
     /* ----------------------- Holiday Check Box -------------------------------------------
     const holidayPackCheckbox = document.getElementById('holiPack');
     if(holidayPackCheckbox && holidayPackCheckbox.checked){
@@ -166,14 +264,13 @@ function displayCart() {
     */
 
     // Dynamically update the offset checkbox label with the actual amount
-    const offsetAmount = ((orderTotal * 0.029) + 0.30).toFixed(2);
+    const offsetAmount = calculateProcessingOffset(orderTotal + deliveryCharge);
     const offsetCheckBoxLabel = document.querySelector('#offsetBox + label');
-    if(offsetCheckBoxLabel) offsetCheckBoxLabel.textContent = `Would you like to contribute $${offsetAmount} to help offset the processing costs?`;
+    if(offsetCheckBoxLabel) offsetCheckBoxLabel.textContent = `Would you like to contribute $${offsetAmount.toFixed(2)} to help offset the processing costs?`;
 
     const offsetCheckBox = document.getElementById('offsetBox');
     if(offsetCheckBox && offsetCheckBox.checked){
-        let orderOffset = (orderTotal*0.029)+.30;
-        orderTotal += orderOffset;
+        orderTotal += offsetAmount;
         summaryText += " + Processing Cost Offset";
         
         // Visual line item in the cart list
@@ -185,14 +282,12 @@ function displayCart() {
                     </div>
                 </div>
                 <div style="margin: 0 auto;">1</div>
-                <div class="item-total-price">$${orderOffset.toFixed(2)}</div>
+                <div class="item-total-price">$${offsetAmount.toFixed(2)}</div>
             </div>
         `;  
     }
 
     // Add delivery fee if delivery is selected and a fee has been checked
-    const fulfillmentEl = document.querySelector('input[name="Fulfillment"]:checked');
-    const isDelivery = fulfillmentEl && fulfillmentEl.value === 'Delivery';
     if(isDelivery && deliveryFee > 0){
         orderTotal += deliveryFee;
         summaryText += ` + Delivery Fee ($${deliveryFee.toFixed(2)})`;
@@ -276,11 +371,14 @@ document.addEventListener('DOMContentLoaded', () => {
             const cart = JSON.parse(localStorage.getItem('bakery_cart')) || [];
             const submitBtn = orderForm.querySelector('.submit_btn');
  
+            const isDeliveryOrder = document.getElementById('fulfillment-delivery').checked;
+
             // If customer opted to offset processing costs, add it as a line item
             const offsetCheckBox = document.getElementById('offsetBox');
             if (offsetCheckBox && offsetCheckBox.checked) {
                 const cartTotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
-                const offsetAmount = parseFloat(((cartTotal * 0.029) + 0.30).toFixed(2));
+                const deliveryCharge = isDeliveryOrder ? deliveryFee : 0; // Stripe charges on the delivery fee too
+                const offsetAmount = calculateProcessingOffset(cartTotal + deliveryCharge);
                 cart.push({
                     id: 'processing-offset',
                     title: 'Processing Cost Offset',
@@ -290,8 +388,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
             }
  
-            const isDeliveryOrder = document.getElementById('fulfillment-delivery').checked;
-
             // Add delivery fee as its own line item, same pattern as the offset
             if (isDeliveryOrder) {
                 if (deliveryFee <= 0) {
