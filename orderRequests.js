@@ -35,7 +35,7 @@ function earliestOpenDate(daysRequired){
 //   cookie = cookie orders can't use these days
 const BLOCKED_DATES = {
     all: [],
-    bread: [{ start: '2026-12-13', end: '2026-12-22' }],
+    bread: [{ start: '2026-12-13', end: '2026-12-21' }],
     cookie: [],
 };
 const BLOCKED_LABELS = { all: 'Orders', bread: 'Bread orders', cookie: 'Cookie orders' };
