@@ -1,3 +1,9 @@
+/*=============================================================================================================
+    MANA BAKERY - style.css
+    Order: base -> header -> home -> baked goods -> product view -> cart / order -> about -> responsive
+    All phone and desktop overrides live in the "Responsive" section at the very bottom.
+=============================================================================================================*/
+
 /*--------------------------------------------- Fonts ---------------------------------------------*/
 @font-face{
     font-family: Dancing Script;
@@ -1128,18 +1134,8 @@ body{
 }
 
 /*=============================================================================================================
-    CART / ORDER REQUEST PAGE
+    ORDER REQUEST PAGE
 =============================================================================================================*/
-.cart-header-row{
-    display: grid;
-    grid-template-columns: 2fr 1fr 1fr; /* Product | Quantity | Total */
-    padding: 1rem 0;
-    border-bottom: 1px solid #eee;
-    text-transform: uppercase;
-    font-size: 1.2rem;
-    color: #888;
-    letter-spacing: 1px;
-}
 .min-order-alert{
     background-color: var(--tertiary_color);
     color: white;
@@ -1150,214 +1146,162 @@ body{
     border-radius: 4px;
     font-family: var(--text_font);
 }
-.cart-list{
-    margin-top: 2rem;
-}
 
-/*------------- Cart Rows -------------*/
-.cart-item-row{
+/* Phone: one column, form first, summary last. Desktop: form left, sticky summary right. */
+.order-page{
     display: grid;
-    grid-template-columns: 2fr 1fr 1fr; /* matches the header row */
-    align-items: center;
-    padding: 3rem 0;
-    border-bottom: 1px solid #eee;
-}
-.cart-product-info{
-    display: flex;
-    align-items: center;
+    grid-template-columns: minmax(0, 1fr);
     gap: 2rem;
+    max-width: 112rem;
+    margin: 2rem auto 4rem;
+    padding: 0 1.5rem;
+    align-items: start;
 }
-.cart-product-info img{
-    width: 8.3rem;
-    height: 8.3rem;
-    object-fit: cover;
-    border-radius: 4px;
-}
-.product-details h4{
-    font-size: 1.8rem;
-    color: #333;
-    margin-bottom: 0.5rem;
-}
-.product-details .unit-price{
-    font-size: 1.4rem;
-    color: #666;
-}
-.cart-item-row .quantity_selector{
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    border: .1rem solid var(--tertiary_color);
-    border-radius: .4rem;
-    padding: .5rem;
-    background-color: transparent;
-    width: 9rem;
-}
-.cart-item-row .quantity_selector .quantity_btn{
-    background: none;
-    border: none;
-    font-size: 1.7rem;
-    color: var(--tertiary_color);
-    cursor: pointer;
-    padding: 0 .5rem;
-    line-height: 1;
-}
-.cart-item-row .quantity_selector .quantity_input{
-    border: none;
-    text-align: center;
-    font-size: 1.2rem;
-    width: 2rem;
-    background-color: white;
-    font-family: 'Dosis', sans-serif;
-    outline: none;
-}
-.cart-item-row .quantity_input::-webkit-outer-spin-button{
-    -webkit-appearance: none; /* hides the spin buttons */
-}
-.cart-item-row .item-total-price{
-    font-size: 1.8rem;
-    font-weight: bold;
-    text-align: right;
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 2rem;
-}
-.trash-btn{
-    color: #888;
-    cursor: pointer;
-    font-size: 1.6rem;
-}
-.trash-btn:hover{
-    color: #ff4d4d;
-}
-
-/*------------- Final Total -------------*/
-.cart-total-footer{
-    display: grid;
-    grid-template-columns: 2fr 2fr 1fr 1fr 1fr;
-    padding: 3rem 0;
-    margin-top: 1rem;
-    border-top: 2px solid #333;
-}
-.cart-total-footer .total-label{
-    grid-column: 4; /* under the Quantity column */
-    text-align: right;
-    font-size: 2rem;
-    font-weight: bold;
-    text-transform: uppercase;
-    padding-right: 2rem;
-    align-self: center;
-}
-.cart-total-footer .total-amount{
-    grid-column: 5; /* under the Total column */
-    text-align: right;
-    font-size: 2.4rem;
-    font-weight: 800;
-    color: #000;
-}
-
-/*------------- Order Form -------------*/
-#order-form{
-    max-width: 800px;
-    margin: 4rem auto;
-    padding: 2rem;
+.order-form{
     display: flex;
     flex-direction: column;
     gap: 2rem;
+    min-width: 0;
 }
-#order-form h3{
+
+/*------------- Numbered Cards -------------*/
+.order-card{
+    background-color: white;
+    border: .1rem solid var(--shadow_color);
+    border-radius: 1.2rem;
+    padding: 2rem;
+    box-shadow: 0 .2rem 1rem var(--shadow_color);
+    counter-increment: none;
+}
+.order-card_title{
+    display: flex;
+    align-items: center;
+    gap: 1rem;
     font-size: 2.4rem;
-    margin-bottom: 1rem;
     color: var(--tertiary_color);
+    margin-bottom: 1.6rem;
 }
-#order-form input{
+.order-card_step{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 3.2rem;
+    height: 3.2rem;
+    border-radius: 50%;
+    background-color: var(--tertiary_color);
+    color: whitesmoke;
+    font-size: 1.6rem;
+    font-weight: 700;
+}
+.order-grid{
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.4rem;
+}
+.order-grid .span-2{
+    grid-column: 1 / -1;
+}
+
+/*------------- Inputs -------------*/
+.order-form input:not([type="checkbox"]):not([type="radio"]),
+.order-form select,
+.order-form textarea{
     width: 100%;
-    padding: 1.5rem;
-    font-size: 1.8rem;
-    border: 1px solid #ddd;
-    border-radius: 4px;
+    padding: 1.4rem;
+    font-size: 1.7rem;
+    border: .1rem solid var(--shadow_color);
+    border-radius: .6rem;
+    background-color: white;
+    color: #333;
     font-family: var(--text_font);
 }
-#order-form input:hover,
-#order-form input:focus{
+.order-form input:not([type="checkbox"]):not([type="radio"]):hover,
+.order-form input:not([type="checkbox"]):not([type="radio"]):focus,
+.order-form select:hover,
+.order-form select:focus,
+.order-form textarea:focus{
     border-color: var(--tertiary_color);
     background-color: #fffafb;
+}
+.order-form input[type="date"],
+.order-form select{
+    cursor: pointer;
+}
+.order-form select{
+    font-size: 1.5rem;
 }
 #email-input{
     text-transform: none;
 }
-
-/*------------- Pick-up Date and Time -------------*/
 .date-picker-group{
-    margin-bottom: 2rem;
     display: flex;
     flex-direction: column;
-    gap: 0.8rem;
+    gap: .8rem;
+    min-width: 0;
 }
 .date-picker-group label{
-    font-size: 1.8rem;
+    font-size: 1.7rem;
     font-weight: bold;
     color: var(--tertiary_color);
 }
-#order-form input[type="date"]{
-    cursor: pointer;
-    background-color: #fff;
-    color: #333;
-    border: .1rem solid var(--shadow_color);
+.order-hint{
+    font-size: 1.3rem;
+    color: #777;
+    text-transform: none;
+    min-height: 1.6rem;
 }
-#order-form input[type="date"]:hover{
-    border-color: var(--tertiary_color);
-    background-color: #fffafb;
-}
-.pick-up_time select{
-    border: .1rem solid var(--shadow_color);
-    padding: 1.8rem;
-    font-size: 1.4rem;
-    cursor: pointer;
-}
-.pick-up_time select:hover{
-    border-color: var(--tertiary_color);
-    background-color: #fffafb;
+.order-notice{
+    background-color: #fff4f7;
+    border-left: .4rem solid var(--tertiary_color);
+    border-radius: .4rem;
+    padding: 1.2rem 1.4rem;
+    margin-bottom: 1.4rem;
+    font-size: 1.5rem;
+    line-height: 1.4;
+    color: #444;
+    text-transform: none;
 }
 
-/*------------- Delivery Toggle and Fee -------------*/
+/*------------- Pick-up / Delivery Choice -------------*/
 .fulfillment-toggle{
-    display: flex;
-    gap: 2rem;
-    font-size: 1.6rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1.6rem;
 }
-.fulfillment-toggle label{
+.fulfillment-option{
+    cursor: pointer;
+}
+.fulfillment-option input{
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+.fulfillment-option span{
     display: flex;
     align-items: center;
-    gap: .6rem;
-    cursor: pointer;
-}
-#order-form .fulfillment-toggle input[type="radio"]{
-    appearance: none;
-    -webkit-appearance: none;
-    -moz-appearance: none;
-    width: 1.8rem !important;
-    height: 1.8rem;
-    padding: 0;
-    margin: 0;
-    flex-shrink: 0;
-    border: .15rem solid var(--tertiary_color);
-    border-radius: 50%;
+    justify-content: center;
+    gap: .8rem;
+    padding: 1.3rem;
+    border: .15rem solid var(--shadow_color);
+    border-radius: .8rem;
+    font-size: 1.7rem;
+    font-weight: 700;
+    color: var(--tertiary_color);
     background-color: white;
-    cursor: pointer;
-    position: relative;
-    outline: none;
 }
-#order-form .fulfillment-toggle input[type="radio"]:checked::after{
-    content: "";
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: 0.9rem;
-    height: 0.9rem;
-    border-radius: 50%;
+.fulfillment-option:hover span{
+    border-color: var(--tertiary_color);
+}
+.fulfillment-option input:checked + span{
     background-color: var(--tertiary_color);
+    border-color: var(--tertiary_color);
+    color: whitesmoke;
+}
+.fulfillment-option input:focus-visible + span{
+    outline: .2rem solid var(--tertiary_color);
+    outline-offset: .2rem;
 }
 #check-delivery-btn{
     background-color: var(--tertiary_color);
@@ -1367,7 +1311,6 @@ body{
     padding: 1.1rem 2rem;
     border-radius: .5rem;
     cursor: pointer;
-    margin-bottom: 1rem;
     width: fit-content;
 }
 #check-delivery-btn:hover{
@@ -1383,34 +1326,49 @@ body{
     font-size: 1.4rem;
     font-weight: bold;
     color: var(--tertiary_color);
-    margin-bottom: 2rem;
+    margin-top: 1rem;
     min-height: 2rem; /* keeps the layout from jumping while empty */
 }
 
-/*------------- Terms and Conditions -------------*/
-.terms-container{
-    display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
-    margin-top: 1rem;
-    border-radius: 8px;
-}
-.terms-container #terms-and-conditions-title{
-    font-size: 1.8rem;
-    font-weight: bold;
-    color: var(--tertiary_color);
-}
+/*------------- Extras and Terms -------------*/
+.option-row,
 .term-item{
     display: grid;
-    grid-template-columns: 30px 1fr; /* checkbox | text */
+    grid-template-columns: 2.4rem 1fr; /* checkbox | text */
     align-items: flex-start;
     gap: 1rem;
 }
+.option-row{
+    margin-bottom: 1.2rem;
+}
+.option-row input[type="checkbox"],
 .term-item input[type="checkbox"]{
-    width: 20px !important;
-    height: 20px !important;
+    width: 2rem;
+    height: 2rem;
+    margin-top: .1rem;
     cursor: pointer;
     accent-color: var(--tertiary_color);
+}
+.option-row label{
+    font-size: 1.6rem;
+    font-weight: bold;
+    line-height: 1.4;
+    color: var(--tertiary_color);
+    cursor: pointer;
+    text-transform: none;
+}
+#instructions-box{
+    margin-bottom: 1.2rem;
+}
+#comments-box{
+    min-height: 9rem;
+    resize: vertical;
+    text-transform: none;
+}
+.terms-list{
+    display: flex;
+    flex-direction: column;
+    gap: 1.4rem;
 }
 .term-item label{
     font-size: 1.5rem;
@@ -1423,103 +1381,155 @@ body{
     color: var(--tertiary_color);
 }
 
-/*------------- Comments and Extra Options -------------*/
-.comments{
-    margin-top: 1.8rem;
-    font-family: Dosis;
-    font-weight: bold;
-    color: var(--tertiary_color);
-}
-.comments label{
-    font-size: 1.8rem;
-}
-.comments input[type="checkbox"]{
-    accent-color: var(--tertiary_color);
-}
-.comments .instructions-check input[type="checkbox"],
-.comments .holidayPack input[type="checkbox"],
-.comments .offsetBoxCheck input[type="checkbox"]{
-    width: 2rem !important;
-    height: 2rem !important;
-    cursor: pointer;
-}
-.comments .instructions-check{
-    display: flex;
-    gap: 1rem;
-}
-.comments .holidayPack,
-.comments .offsetBoxCheck{
-    padding-top: 3rem;
-}
-#comments-box{
-    width: 100%;
-    padding: 10px;
-    border: 1px solid #ccc;
-    border-radius: 8px;
-    font-family: inherit;
-    resize: vertical;
-    text-transform: none;
-}
-
-/*------------- Payment Info -------------*/
-.payment-info{
-    background-color: #f9f9f9;
+/*------------- Order Summary -------------*/
+.order-summary{
+    background-color: white;
+    border: .1rem solid var(--shadow_color);
+    border-radius: 1.2rem;
     padding: 2rem;
-    border-radius: 8px;
-    margin-top: 2rem;
-    border: .1rem solid var(--tertiary_color);
+    box-shadow: 0 .2rem 1rem var(--shadow_color);
 }
-.payment-info b{
-    border-bottom: .1rem solid black;
+.order-summary_title{
+    font-size: 2.4rem;
+    color: var(--tertiary_color);
+    padding-bottom: 1rem;
+    border-bottom: .1rem solid #eee;
 }
-#payment-message{
-    font-size: 1.5rem;
-    line-height: 1.4;
-    margin-bottom: 1rem;
-}
-#venmo-id{
+.summary-empty{
+    padding: 2rem 0;
     font-size: 1.6rem;
-    margin-top: 1rem;
-    font-weight: bold;
-    color: #3d95ce;
+    text-align: center;
 }
-#venmo-id a{
-    color: #3d95ce;
+.summary-empty a{
+    color: var(--tertiary_color);
+    text-decoration: underline;
 }
-#blue-venmo{
-    color: #3d95ce;
-    border-bottom: none;
+.summary-item{
+    display: grid;
+    grid-template-columns: 7rem minmax(0, 1fr) auto;
+    gap: 1.2rem;
+    align-items: center;
+    padding: 1.4rem 0;
+    border-bottom: .1rem solid #eee;
 }
-#order-warning{
+.summary-item img{
+    width: 7rem;
+    height: 7rem;
+    object-fit: cover;
+    border-radius: .6rem;
+    background-color: var(--bg_image_color);
+}
+.summary-item_info h4{
+    font-size: 1.6rem;
+    color: #333;
+    margin-bottom: .2rem;
+}
+.summary-item_info .unit-price{
     font-size: 1.3rem;
-    font-style: italic;
-    margin-top: 1rem;
+    color: #666;
+    margin-bottom: .6rem;
 }
-.venmo-logo{
-    color: whitesmoke;
-    font-weight: 700;
-    background-color: #3d95ce; /* Venmo blue */
-    padding: 0 .9rem;
-    border-radius: .5rem;
+.summary-item_total{
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 1rem;
+    font-size: 1.7rem;
+    font-weight: bold;
+}
+.summary-item .quantity_selector{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border: .1rem solid var(--tertiary_color);
+    border-radius: .4rem;
+    padding: .2rem .4rem;
+    width: 10rem;
+}
+.summary-item .quantity_btn{
+    background: none;
+    border: none;
     font-size: 2rem;
-    width: fit-content;
-    display: inline;
-    box-shadow: .1rem .1rem 0 var(--shadow_color);
+    color: var(--tertiary_color);
+    cursor: pointer;
+    padding: 0 .6rem;
+    line-height: 1;
+}
+.summary-item .quantity_input{
+    border: none;
+    text-align: center;
+    font-size: 1.4rem;
+    width: 3.4rem;
+    background-color: white;
+    font-family: 'Dosis', sans-serif;
+    appearance: textfield;
+}
+.summary-item .quantity_input::-webkit-outer-spin-button,
+.summary-item .quantity_input::-webkit-inner-spin-button{
+    -webkit-appearance: none; /* hides the spin buttons */
+}
+.trash-btn{
+    color: #888;
+    cursor: pointer;
+    font-size: 1.6rem;
+}
+.trash-btn:hover{
+    color: #ff4d4d;
+}
+.summary-lines{
+    margin: 1.2rem 0 1.6rem;
+}
+.summary-line{
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: .5rem 0;
+    font-size: 1.5rem;
+    color: #555;
+}
+.summary-line dd{
+    font-weight: 700;
+}
+.summary-line--total{
+    margin-top: .8rem;
+    padding-top: 1.2rem;
+    border-top: .2rem solid #333;
+    font-size: 2rem;
+    font-weight: 800;
+    color: #000;
+    text-transform: uppercase;
+}
+.summary-line--total .total-amount{
+    font-size: 2.4rem;
+}
+.order-summary .message{
+    border-radius: .8rem;
+    padding: 1rem;
+    margin-bottom: 1.6rem;
+}
+.order-summary .message p{
+    font-size: 1.4rem;
+    padding: 0;
 }
 
 /*------------- Submit Button -------------*/
-#order-form .submit_btn{
+.order-summary .submit_btn{
+    display: block;
+    width: 100%;
     font-size: 2rem;
-    padding: 1.8rem;
-    border-radius: 4px;
+    padding: 1.6rem;
+    border-radius: .6rem;
+    background-color: #ddd;
+    color: #555;
+    cursor: pointer;
 }
 /* turns maroon only when every required field is filled and the button isn't locked */
-#order-form:valid .submit_btn:not(:disabled){
+.order-page:has(#order-form:valid) .submit_btn:not(:disabled){
     background-color: var(--tertiary_color);
     color: whitesmoke;
 }
-#order-form:valid .submit_btn:not(:disabled):hover{
-    transform: scale(1.05);
+.order-page:has(#order-form:valid) .submit_btn:not(:disabled):hover{
+    transform: scale(1.03);
     background-color: #a15e78;
 }
 
@@ -1555,7 +1565,7 @@ body{
     grid-template-columns: 1fr 1fr;
     gap: 2rem;
     margin-top: 2rem;
-    align-items: stretch;
+    align-items: start;
 }
 .order-con_details[hidden],
 .order-con_details [hidden]{
@@ -2003,29 +2013,19 @@ body{
         border-radius: .4rem;
     }
 
-    /*------------- Cart / order requests -------------*/
-    .cart-product-info img{
-        width: 120px;
-        height: 120px;
-        object-fit: cover;
-        border-radius: 4px;
-    }
-    .cart-item-row .quantity_selector{
-        width: 130px;
-    }
-    .cart-item-row .quantity_selector .quantity_btn{
-        font-size: 2rem;
-        padding: 0 1rem;
-    }
-    .cart-item-row .quantity_selector .quantity_input{
-        font-size: 1.4rem;
-        width: 4rem;
-    }
+    /*------------- Order requests -------------*/
     .cart-sidebar-footer .checkout-btn{
         margin-bottom: 0;
     }
-    #cart-items-container{
-        margin: 0 3rem;
+    .order-page{
+        padding: 0 3rem;
+    }
+    .order-card,
+    .order-summary{
+        padding: 2.6rem;
+    }
+    .order-grid{
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
     /*------------- About us -------------*/
@@ -2053,5 +2053,19 @@ body{
     .contact-container{
         font-size: 2.5rem;
         padding: 3rem 5rem;
+    }
+}
+
+/* Wide screens: form on the left, order summary sticks on the right */
+@media (min-width: 960px){
+    .order-page{
+        grid-template-columns: minmax(0, 1fr) 40rem;
+        gap: 3rem;
+    }
+    .order-summary{
+        position: sticky;
+        top: 2rem;
+        max-height: calc(100vh - 4rem);
+        overflow-y: auto;
     }
 }

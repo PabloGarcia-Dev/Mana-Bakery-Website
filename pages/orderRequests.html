@@ -39,30 +39,42 @@
             For cookies, a minimum of 4 cookies need to be selected to checkout.
         </div>
 
-        <div id="cart-items-container"></div>
-        
-        <div class="section_divider">
-            <hr>
-        </div>
+        <div class="order-page">
+            <form id="order-form" class="order-form">
 
-        <form id="order-form">
-            <h3>Customer Information</h3>
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
-                <input type="text" name="Name" placeholder="Full Name" required>
-                <input type="tel" id="phone-input" name="Phone Number" placeholder="Phone Number" maxlength="14" required>
-                <input type="email" name="Email" placeholder="Email Address" style="grid-column: span 2;" id="email-input" required>
+                <!-- 1. Your information -->
+                <section class="order-card">
+                    <h3 class="order-card_title"><span class="order-card_step">1</span>Your Information</h3>
+                    <div class="order-grid">
+                        <input type="text" name="Name" placeholder="Full Name" required>
+                        <input type="tel" id="phone-input" name="Phone Number" placeholder="Phone Number" maxlength="14" required>
+                        <input type="email" name="Email" placeholder="Email Address" class="span-2" id="email-input" required>
+                    </div>
+                </section>
 
-                <div class="terms-container" style="grid-column: span 2;">
+                <!-- 2. Pickup or delivery -->
+                <section class="order-card">
+                    <h3 class="order-card_title"><span class="order-card_step">2</span>Pickup or Delivery</h3>
 
-                    <div class="fulfillment-toggle" style="grid-column: span 2; margin-bottom: 1.5rem;">
-                        <label><input type="radio" name="Fulfillment" value="Pickup" id="fulfillment-pickup" checked> Pickup</label>
-                        <label><input type="radio" name="Fulfillment" value="Delivery" id="fulfillment-delivery"> Delivery</label>
+                    <div class="fulfillment-toggle">
+                        <label class="fulfillment-option">
+                            <input type="radio" name="Fulfillment" value="Pickup" id="fulfillment-pickup" checked>
+                            <span><i class="fa-solid fa-bag-shopping"></i> Pickup</span>
+                        </label>
+                        <label class="fulfillment-option">
+                            <input type="radio" name="Fulfillment" value="Delivery" id="fulfillment-delivery">
+                            <span><i class="fa-solid fa-truck"></i> Delivery</span>
+                        </label>
                     </div>
 
-                    <div id="pickup-fields" style="display: contents;">
+                    <!-- Filled in by orderRequests.js when some days are blocked for the items in the cart -->
+                    <div id="blocked-dates-slot"></div>
+
+                    <div id="pickup-fields" class="order-grid">
                         <div class="date-picker-group">
                             <label for="pickup-date">Pick-up Date</label>
                             <input type="date" id="pickup-date" name="Pick-up Date" required>
+                            <p class="order-hint" id="pickup-date-hint"></p>
                         </div>
 
                         <div class="date-picker-group pick-up_time">
@@ -79,24 +91,27 @@
                         </div>
                     </div>
 
-                    <div id="delivery-fields" style="display: none; grid-column: span 2;">
-                        <div class="date-picker-group">
+                    <div id="delivery-fields" class="order-grid" style="display: none;">
+                        <div class="date-picker-group span-2">
                             <label for="delivery-address">Delivery Address</label>
                             <input type="text" id="delivery-address" name="Delivery Address" placeholder="e.g. 123 Main St, Jacksonville, FL 32217">
                         </div>
 
-                        <div class="date-picker-group">
+                        <div class="date-picker-group span-2">
                             <label for="delivery-unit">Apt / Suite / Unit (optional)</label>
                             <input type="text" id="delivery-unit" name="Delivery Unit" placeholder="e.g. Apt 4B">
                         </div>
 
-                        <button type="button" id="check-delivery-btn">Check Delivery Fee</button>
-                        <p id="delivery-fee-result"></p>
-                        <input type="hidden" name="Delivery Fee" id="hidden-delivery-fee" value="0">
+                        <div class="span-2">
+                            <button type="button" id="check-delivery-btn">Check Delivery Fee</button>
+                            <p id="delivery-fee-result"></p>
+                            <input type="hidden" name="Delivery Fee" id="hidden-delivery-fee" value="0">
+                        </div>
 
                         <div class="date-picker-group">
                             <label for="delivery-date">Delivery Date</label>
                             <input type="date" id="delivery-date" name="Delivery Date">
+                            <p class="order-hint" id="delivery-date-hint"></p>
                         </div>
                         <div class="date-picker-group pick-up_time">
                             <label for="delivery-time">Preferred Delivery Window</label>
@@ -107,63 +122,75 @@
                             </select>
                         </div>
                     </div>
+                </section>
 
-                    <label for="term-item" id="terms-and-conditions-title">Terms and Conditions</label>
-                    <div class="term-item">
-                        <input type="checkbox" name="Terms and Conditions" id="refunds" required>
-                        <label for="refunds">I understand that orders are non-refundable and must be picked up/delivered during the scheduled window.</label>
+                <!-- 3. Extras -->
+                <section class="order-card">
+                    <h3 class="order-card_title"><span class="order-card_step">3</span>Extras</h3>
+
+                    <div class="option-row">
+                        <input type="checkbox" id="toggle-instructions" name="Comments/Special Instructions">
+                        <label for="toggle-instructions">Any comments or Special Instructions?</label>
                     </div>
-                    <div class="term-item" id="pickup-window-wrap">
-                        <input type="checkbox" name="Terms and Conditions" id="pickup-window" required>
-                        <label for="pickup-window">I understand that if I miss my pick-up window, I cannot receive a refund.</label>
+                    <div id="instructions-box" style="display: none;">
+                        <textarea id="comments-box" name="Special Instructions" placeholder="Small custom messages with the order, comments, suggestions, etc."></textarea>
                     </div>
-                    <div class="term-item" id="delivery-window-wrap" style="display: none;">
-                        <input type="checkbox" name="Terms and Conditions" id="delivery-window">
-                        <label for="delivery-window">I understand someone must be available to receive the delivery during the scheduled window.</label>
+
+                    <!-- --------------------------------------- Holiday Packaging--------------------------------------------------
+                    <div class="option-row">
+                        <input type="checkbox" id="holiPack" name="Valentine's Packaging">
+                        <label for="holiPack">Valentine's Day packaging? ($1.00)</label>
                     </div>
-                    <div class="term-item">
-                        <input type="checkbox" name="Terms and Conditions" id="allergens" required>
-                        <label for="allergens">I understand that Mana bakery operates from a home kitchen that may contain allergens.</label>
+                    -->
+
+                    <div class="option-row">
+                        <input type="checkbox" id="offsetBox" name="Offset Cost Option">
+                        <label for="offsetBox">Would you like to contribute to help offset the processing costs?</label>
                     </div>
-                    <div class="term-item">
-                        <input type="checkbox" name="Terms and Conditions" id="reviewed-terms" required>
-                        <label for="reviewed-terms">I have reviewed my order and agree to the terms.</label>
+                </section>
+
+                <!-- 4. Review and agree -->
+                <section class="order-card">
+                    <h3 class="order-card_title"><span class="order-card_step">4</span>Review and Agree</h3>
+                    <div class="terms-list">
+                        <div class="term-item">
+                            <input type="checkbox" name="Terms and Conditions" id="refunds" required>
+                            <label for="refunds">I understand that orders are non-refundable and must be picked up/delivered during the scheduled window.</label>
+                        </div>
+                        <div class="term-item" id="pickup-window-wrap">
+                            <input type="checkbox" name="Terms and Conditions" id="pickup-window" required>
+                            <label for="pickup-window">I understand that if I miss my pick-up window, I cannot receive a refund.</label>
+                        </div>
+                        <div class="term-item" id="delivery-window-wrap" style="display: none;">
+                            <input type="checkbox" name="Terms and Conditions" id="delivery-window">
+                            <label for="delivery-window">I understand someone must be available to receive the delivery during the scheduled window.</label>
+                        </div>
+                        <div class="term-item">
+                            <input type="checkbox" name="Terms and Conditions" id="allergens" required>
+                            <label for="allergens">I understand that Mana bakery operates from a home kitchen that may contain allergens.</label>
+                        </div>
+                        <div class="term-item">
+                            <input type="checkbox" name="Terms and Conditions" id="reviewed-terms" required>
+                            <label for="reviewed-terms">I have reviewed my order and agree to the terms.</label>
+                        </div>
                     </div>
-                </div>
+                </section>
 
                 <input type="hidden" name="Order Total" id="hidden-total-input">
-            </div>
+                <input type="hidden" name="Purchased Products" id="hidden-cart-input">
+            </form>
 
-            <div class="comments">
-                <div class="instructions-check">
-                    <input type="checkbox" id="toggle-instructions" name="Comments/Special Instructions">
-                    <label class="checkbox-container">Any comments or Special Instructions?</label>
-                </div>
-                
-                <div id="instructions-box" style="display: none; margin-top: 10px;">
-                    <textarea id="comments-box" name="Special Instructions" placeholder="Small custom messages with the order, comments, suggestions, etc."></textarea>
-                </div>
+            <!-- Order summary: sticks to the side on desktop; the Submit button lives here but belongs to the form above -->
+            <aside class="order-summary">
+                <h3 class="order-summary_title">Order Summary</h3>
+                <div id="cart-items-container"></div>
 
-                <!-- --------------------------------------- Holiday Packaging-------------------------------------------------- 
-                <div class="holidayPack">
-                    <input type="checkbox" id="holiPack" name="Valentine's Packaging">
-                    <label class="checkbox-container">Valentine's Day packaging? ($1.00)</label>
+                <div class="message">
+                    <p>After submitting, you will be redirected to our <b>secure payment page</b> to complete your order.</p>
                 </div>
-                -->
-                <div class="offsetBoxCheck">
-                    <input type="checkbox" id="offsetBox" name="Offset Cost Option">
-                    <label for="offsetBox" class="checkbox-container">Would you like to contribute to help offset the processing costs?</label>
-                </div>
-            </div>
-            
-            <input type="hidden" name="Purchased Products" id="hidden-cart-input">
-
-            <div class="message">
-                <p>After submitting, you will be redirected to our <b>secure payment page</b> to complete your order.</p>
-            </div>
-            
-            <button type="submit" class="submit_btn"></button>
-        </form>
+                <button type="submit" form="order-form" class="submit_btn"></button>
+            </aside>
+        </div>
     </main>
     <footer class="footer">
         <nav class="footer_item page_navigation_container_footer">

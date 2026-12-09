@@ -92,14 +92,20 @@ function buildBlockedMessage(categoriesInCart){
     return messages.join(' ');
 }
 
-// Shows (or hides) a message above the cart explaining which days are blocked
-function showBlockedNotice(cartContainer, categoriesInCart){
+function formatOrderDay(dateString){
+    return new Date(dateString + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+}
+
+// Shows (or hides) a message next to the date fields explaining which days are blocked
+function showBlockedNotice(categoriesInCart){
+    const slot = document.getElementById('blocked-dates-slot');
+    if(!slot) return;
     let notice = document.getElementById('blocked-dates-notice');
     if(!notice){
         notice = document.createElement('div');
         notice.id = 'blocked-dates-notice';
-        notice.className = 'min-order-alert';
-        cartContainer.insertAdjacentElement('beforebegin', notice);
+        notice.className = 'order-notice';
+        slot.appendChild(notice);
     }
     const message = buildBlockedMessage(categoriesInCart);
     notice.textContent = message;
@@ -130,7 +136,7 @@ function calculateProcessingOffset(amountBeforeOffset){
 function displayCart() {
     const container = document.getElementById('cart-items-container');
     const alertBox = document.getElementById('min-order-alert'); 
-    const submitBtn = document.querySelector('#order-form .submit_btn');
+    const submitBtn = document.querySelector('.submit_btn');
     const dateInput = document.getElementById('pickup-date');
     
     if(!container) return; 
@@ -163,7 +169,14 @@ function displayCart() {
         const snapped = snapDate(input.value, minStr, categoriesInCart);
         if(input.value !== snapped) input.value = snapped;
     });
-    showBlockedNotice(container, categoriesInCart);
+    showBlockedNotice(categoriesInCart);
+
+    // Tell the customer the earliest date that works for what is in their cart
+    const earliestText = formatOrderDay(snapDate('', minStr, categoriesInCart));
+    ['pickup-date-hint', 'delivery-date-hint'].forEach((hintId) => {
+        const hint = document.getElementById(hintId);
+        if(hint) hint.textContent = `Earliest available for your order: ${earliestText}`;
+    });
 
     // Logic to determine if the button should be locked
     const isCartEmpty = cart.length === 0;
@@ -194,45 +207,33 @@ function displayCart() {
     const hiddenInput = document.getElementById('hidden-cart-input');
     
     if(cart.length === 0){
-        container.innerHTML = "<p style='text-align:center; padding: 5rem; font-size: 1.5rem'>Your cart is currently empty.</p>";
+        container.innerHTML = `<p class="summary-empty">Your cart is currently empty. <a href="bakedGoods.html">Browse baked goods</a></p>`;
         return;
     }
 
-    let cartHTML = `
-        <div class="cart-header-row">
-            <span>Product</span>
-            <span style="text-align: center;">Quantity</span>
-            <span style="text-align: right;">Total</span>
-        </div>
-        <div class="cart-list">
-    `;
-
     let summaryText = "";
 
-    cart.forEach((item, index) => {
-        const itemTotal = (item.price * item.quantity).toFixed(2);
-        cartHTML += `
-            <div class="cart-item-row">
-                <div class="cart-product-info">
-                    <a href="productView.html?id=${item.id}"><img src="${item.image}" alt="${item.title}" loading="lazy"></a>
-                    <div class="product-details">
-                        <h4>${item.title}</h4>
-                        <p class="unit-price">$${item.price.toFixed(2)}</p>
+    const itemRowsHTML = cart.map((item, index) => {
+        summaryText += `${item.title} (x${item.quantity}), `;
+        return `
+            <li class="summary-item">
+                <a href="productView.html?id=${item.id}"><img src="${item.image}" alt="${item.title}" loading="lazy"></a>
+                <div class="summary-item_info">
+                    <h4>${item.title}</h4>
+                    <p class="unit-price">$${item.price.toFixed(2)} each</p>
+                    <div class="quantity_selector">
+                        <button type="button" class="quantity_btn" onclick="updateQty(${index}, -1)">−</button>
+                        <input type="number" class="quantity_input" value="${item.quantity}" onchange="handleManualInput(${index}, this.value)">
+                        <button type="button" class="quantity_btn" onclick="updateQty(${index}, 1)">+</button>
                     </div>
                 </div>
-                <div class="quantity_selector" style="margin: 0 auto;">
-                    <button type="button" class="quantity_btn" onclick="updateQty(${index}, -1)">−</button>
-                    <input type="number" class="quantity_input" value="${item.quantity}" onchange="handleManualInput(${index}, this.value)">
-                    <button type="button" class="quantity_btn" onclick="updateQty(${index}, 1)">+</button>
+                <div class="summary-item_total">
+                    <span>$${(item.price * item.quantity).toFixed(2)}</span>
+                    <i class="fa-regular fa-trash-can trash-btn" onclick="removeItem(${index})"></i>
                 </div>
-                <div class="item-total-price">
-                    $${itemTotal}
-                    <i class="fa-regular fa-trash-can trash-btn" onclick="removeItem(${index})" style="margin-left: 1.5rem;"></i>
-                </div>
-            </div>
+            </li>
         `;
-        summaryText += `${item.title} (x${item.quantity}), `;
-    });
+    }).join('');
 
     // Use 'let' instead of 'const' so we can add the fee
     let orderTotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
@@ -242,78 +243,43 @@ function displayCart() {
     const isDelivery = fulfillmentEl && fulfillmentEl.value === 'Delivery';
     const deliveryCharge = (isDelivery && deliveryFee > 0) ? deliveryFee : 0;
 
-    /* ----------------------- Holiday Check Box -------------------------------------------
-    const holidayPackCheckbox = document.getElementById('holiPack');
-    if(holidayPackCheckbox && holidayPackCheckbox.checked){
-        orderTotal += 1.00;
-        summaryText += " + Valentine's Packaging ($1.00)";
-        
-        // Visual line item in the cart list
-        cartHTML += `
-            <div class="cart-item-row" style="border-top: 1px dashed #ccc; padding-top: 10px;">
-                <div class="cart-product-info">
-                    <div class="product-details">
-                        <h4>Valentine's Packaging Fee</h4>
-                    </div>
-                </div>
-                <div style="margin: 0 auto;">1</div>
-                <div class="item-total-price">$1.00</div>
-            </div>
-        `;  
-    }
-    */
+    const itemsSubtotal = orderTotal;
+    const extraLines = [];
 
     // Dynamically update the offset checkbox label with the actual amount
     const offsetAmount = calculateProcessingOffset(orderTotal + deliveryCharge);
     const offsetCheckBoxLabel = document.querySelector('#offsetBox + label');
     if(offsetCheckBoxLabel) offsetCheckBoxLabel.textContent = `Would you like to contribute $${offsetAmount.toFixed(2)} to help offset the processing costs?`;
 
-    const offsetCheckBox = document.getElementById('offsetBox');
-    if(offsetCheckBox && offsetCheckBox.checked){
-        orderTotal += offsetAmount;
-        summaryText += " + Processing Cost Offset";
-        
-        // Visual line item in the cart list
-        cartHTML += `
-            <div class="cart-item-row" style="border-top: 1px dashed #ccc; padding-top: 10px;">
-                <div class="cart-product-info">
-                    <div class="product-details">
-                        <h4>Processing Cost Offset</h4>
-                    </div>
-                </div>
-                <div style="margin: 0 auto;">1</div>
-                <div class="item-total-price">$${offsetAmount.toFixed(2)}</div>
-            </div>
-        `;  
-    }
-
     // Add delivery fee if delivery is selected and a fee has been checked
     if(isDelivery && deliveryFee > 0){
         orderTotal += deliveryFee;
         summaryText += ` + Delivery Fee ($${deliveryFee.toFixed(2)})`;
-
-        cartHTML += `
-            <div class="cart-item-row" style="border-top: 1px dashed #ccc; padding-top: 10px;">
-                <div class="cart-product-info">
-                    <div class="product-details">
-                        <h4>Delivery Fee</h4>
-                    </div>
-                </div>
-                <div style="margin: 0 auto;">1</div>
-                <div class="item-total-price">$${deliveryFee.toFixed(2)}</div>
-            </div>
-        `;
+        extraLines.push({ label: 'Delivery Fee', amount: deliveryFee });
     }
 
-    cartHTML += `
-        </div> 
-        <div class="cart-total-footer">
-            <div class="total-label">Total:</div>
-            <div class="total-amount">$${orderTotal.toFixed(2)}</div>
-        </div>
+    const offsetCheckBox = document.getElementById('offsetBox');
+    if(offsetCheckBox && offsetCheckBox.checked){
+        orderTotal += offsetAmount;
+        summaryText += " + Processing Cost Offset";
+        extraLines.push({ label: 'Processing Cost Offset', amount: offsetAmount });
+    }
+
+    const subtotalLineHTML = extraLines.length > 0
+        ? `<div class="summary-line"><dt>Subtotal</dt><dd>$${itemsSubtotal.toFixed(2)}</dd></div>`
+        : '';
+    const extraLinesHTML = extraLines
+        .map(line => `<div class="summary-line"><dt>${line.label}</dt><dd>$${line.amount.toFixed(2)}</dd></div>`)
+        .join('');
+
+    container.innerHTML = `
+        <ul class="summary-items">${itemRowsHTML}</ul>
+        <dl class="summary-lines">
+            ${subtotalLineHTML}
+            ${extraLinesHTML}
+            <div class="summary-line summary-line--total"><dt>Total</dt><dd class="total-amount">$${orderTotal.toFixed(2)}</dd></div>
+        </dl>
     `;
-    
-    container.innerHTML = cartHTML;
     if(hiddenInput) hiddenInput.value = summaryText;
 
     const totalInput = document.getElementById('hidden-total-input');
@@ -369,7 +335,7 @@ document.addEventListener('DOMContentLoaded', () => {
             e.preventDefault(); // Stop the old form submit
  
             const cart = JSON.parse(localStorage.getItem('bakery_cart')) || [];
-            const submitBtn = orderForm.querySelector('.submit_btn');
+            const submitBtn = document.querySelector('.submit_btn'); // the button sits in the order summary, outside the form
  
             const isDeliveryOrder = document.getElementById('fulfillment-delivery').checked;
 
@@ -507,10 +473,11 @@ document.addEventListener('DOMContentLoaded', () => {
     function toggleFulfillmentMode(){
         const deliverySelected = deliveryRadio.checked;
 
-        pickupFields.style.display = deliverySelected ? 'none' : 'contents';
-        deliveryFields.style.display = deliverySelected ? 'block' : 'none';
-        pickupWindowWrap.style.display = deliverySelected ? 'none' : 'grid';
-        deliveryWindowWrap.style.display = deliverySelected ? 'grid' : 'none';
+        // '' hands the display back to the stylesheet (grid); 'none' hides the block
+        pickupFields.style.display = deliverySelected ? 'none' : '';
+        deliveryFields.style.display = deliverySelected ? '' : 'none';
+        pickupWindowWrap.style.display = deliverySelected ? 'none' : '';
+        deliveryWindowWrap.style.display = deliverySelected ? '' : 'none';
 
         pickupDateInput.required = !deliverySelected;
         pickupTimeInput.required = !deliverySelected;
