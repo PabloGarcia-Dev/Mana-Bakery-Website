@@ -166,7 +166,17 @@ const productData = {
         new: true
     },
     */
-
+    "christmas_cookie_box_other-treats":{
+        title: "Christmas Cookie Box Assortment",
+        price: "$30.50",
+        info: "Everything on the holiday cookie table, in one box! 19 treats plus a cup of funfetti shortbread bites: red velvet, chocolate chip biscotti, brown butter chocolate chip, almond frangipane, sugar cookies, baklava bars, chocolate Biscoff thumbprints, and pasta seca. Bring it to the party, set it out for guests, or hide it so the Biscoff thumbprints are all yours.",
+        ingredients: "General Ingredients: Flour, Sugar, Brown Sugar, Eggs, Butter, Baking Powder, Baking Soda, Corn Starch, Salt, Vanilla, Cocoa, Chocolate Chips, Almonds, Honey, Phyllo Dough, Biscoff Spread, Sprinkles. Contains wheat, eggs, dairy, tree nuts, and soy.",
+        mainImg: "../images/otherTreats/christmas_cookie_box_other-treats_bg.webp",
+        secondImg: "../images/otherTreats/christmas_cookie_box_other-treats_og_bg.webp",
+        thirdImg: "../images/otherTreats/christmas_cookie_box_other-treats_description_bg.webp",
+        ongoing: true,
+        new: true
+    },
 
     //----------- Cookies -------------
     "cookies-and-cream_cookie":{
@@ -1248,10 +1258,18 @@ function loadProductDetails(){
         const mainImgDiv = document.querySelector('.main-product-image');
         const sideImg1 = document.querySelector('#side-image-1');
         const sideImg2 = document.querySelector('#side-image-2');
+        const sideImg3 = document.querySelector('#side-image-3');
         
         mainImgDiv.style.backgroundImage = `url(${item.mainImg})`;
         sideImg1.style.backgroundImage = `url(${item.mainImg})`;
         sideImg2.style.backgroundImage = `url(${item.secondImg})`;
+
+        if(item.thirdImg){
+            sideImg3.style.backgroundImage = `url(${item.thirdImg})`;
+        }
+        else{
+            sideImg3.remove(); // other products keep their two thumbnails
+        }
 
         if(item.ongoing === false){
             const buttons = document.querySelector('.product-view_product_purchase_actions');
